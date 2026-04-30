@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ISP WiFi modem verisiyle deprem sonrası bina bazında tahmini kişi sayısı gösteren afet doluluk sistemi.">
+  <title>ISP-WiFi Afet Doluluk Sistemi — Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="top-bar">
+    <div class="top-bar__left">
+      <span class="pulse-dot"></span>
+      <span class="top-bar__earthquake">DEPREM — M7.8 Pazarcık, Kahramanmaraş</span>
+    </div>
+    <div class="top-bar__right">snapshot talebi: 06.02.2023 04:17:41</div>
+  </header>
+  <main id="main-container">
+    <aside id="left-panel">
+      <div id="isp-cards"></div>
+      <section id="summary-section">
+        <div class="summary__title">Genel Durum</div>
+        <div class="summary__stats">
+          <div class="summary__stat">
+            <span class="summary__stat-label">İşlenen bina</span>
+            <span class="summary__stat-value" id="summary-buildings">0 / 20</span>
+          </div>
+          <div class="summary__stat">
+            <span class="summary__stat-label">Tespit edilen kişi</span>
+            <span class="summary__stat-value summary__stat-value--highlight" id="summary-people">0</span>
+          </div>
+        </div>
+        <div class="summary__progress">
+          <div class="summary__progress-fill" id="summary-progress-fill"></div>
+        </div>
+      </section>
+      <section id="legend-section">
+        <div class="legend__title">Renk Skalası</div>
+        <div class="legend__items">
+          <div class="legend__item"><span class="legend__dot legend__dot--green"></span><span class="legend__label">1 – 9 kişi</span></div>
+          <div class="legend__item"><span class="legend__dot legend__dot--blue"></span><span class="legend__label">10 – 24 kişi</span></div>
+          <div class="legend__item"><span class="legend__dot legend__dot--orange"></span><span class="legend__label">25 – 49 kişi</span></div>
+          <div class="legend__item"><span class="legend__dot legend__dot--red"></span><span class="legend__label">50+ kişi</span></div>
+        </div>
+      </section>
+    </aside>
+    <div id="map-container">
+      <div id="map"></div>
+      <div id="building-popup">
+        <button class="popup__close" id="popup-close" aria-label="Kapat">✕</button>
+        <div class="popup__address" id="popup-address"></div>
+        <div class="popup__flats" id="popup-flats"></div>
+        <div class="popup__count-label">Tahmini kişi sayısı</div>
+        <div class="popup__count-value" id="popup-count"></div>
+      </div>
+    </div>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
