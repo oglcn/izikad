@@ -15,17 +15,26 @@
 
   // ---------- Data ----------
 
-  const ISPs = [
-    { name: 'Türk Telekom', color: '#22c55e', totalModems: 412847, buildingCount: 156 },
-    { name: 'Superonline',  color: '#3b82f6', totalModems: 287193, buildingCount: 108 },
-    { name: 'Vodafone Net', color: '#ef4444', totalModems: 147251, buildingCount: 62 }
+  // Use 800 of the 2000 real building coords (closest to center)
+  var TOTAL_BUILDINGS = Math.min(800, REAL_COORDS.length);
+
+  var ISPs = [
+    { name: 'Türk Telekom', color: '#22c55e', totalModems: 412847, buildingCount: Math.round(TOTAL_BUILDINGS * 0.49) },
+    { name: 'Superonline',  color: '#3b82f6', totalModems: 287193, buildingCount: Math.round(TOTAL_BUILDINGS * 0.32) },
+    { name: 'Vodafone Net', color: '#ef4444', totalModems: 147251, buildingCount: 0 }
+  ];
+  // VN gets the remainder
+  ISPs[2].buildingCount = TOTAL_BUILDINGS - ISPs[0].buildingCount - ISPs[1].buildingCount;
+
+  var ispBuildingRanges = [
+    { ispIndex: 0, start: 0, end: ISPs[0].buildingCount },
+    { ispIndex: 1, start: ISPs[0].buildingCount, end: ISPs[0].buildingCount + ISPs[1].buildingCount },
+    { ispIndex: 2, start: ISPs[0].buildingCount + ISPs[1].buildingCount, end: TOTAL_BUILDINGS }
   ];
 
-  const TOTAL_BUILDINGS = 326; // sum of ISP building counts
+  // ---------- Building Generation (real coords + procedural attributes) ----------
 
-  // ---------- Procedural Building Generation ----------
-
-  const neighborhoods = [
+  var neighborhoods = [
     'Dulkadiroğlu', 'Şazibey', 'Hacıhasan', 'Kurtuluş', 'Kıbrıs',
     'Barbaros', 'Onikişubat', 'İsmetpaşa', 'Fevzipaşa', 'Yörükselim',
     'Dumlupınar', 'Necip Fazıl', 'Kanuni', 'Güneş', 'Bağlar',
@@ -34,7 +43,7 @@
     'Ekmekçi', 'Yusuflar', 'İsa Divanlı', 'Şeyhadil', 'Menderes'
   ];
 
-  const streets = [
+  var streets = [
     'Atatürk Cad.', 'Vatan Sok.', 'İnönü Cad.', 'Çevre Yolu',
     'Park Sok.', 'Hastane Cad.', 'Lise Sok.', 'Sanayi Cad.',
     'Yıldız Sok.', 'Cumhuriyet Cad.', 'Eski Cad.', 'Pınar Sok.',
@@ -45,42 +54,27 @@
     'Ordu Cad.', 'Nene Hatun Sok.'
   ];
 
-  const CENTER = [37.5845, 36.9375];
-  const SPREAD_LAT = 0.016; // ~1.8km north-south
-  const SPREAD_LNG = 0.020; // ~1.6km east-west
-
   function generateBuildings() {
     var buildings = [];
     for (var i = 0; i < TOTAL_BUILDINGS; i++) {
-      // Gaussian-like distribution: denser in center
-      var u1 = seededRandom(), u2 = seededRandom();
-      var z0 = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-      var z1 = Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2);
-      // Clamp to ±2.5 sigma
-      z0 = Math.max(-2.5, Math.min(2.5, z0));
-      z1 = Math.max(-2.5, Math.min(2.5, z1));
+      var coord = REAL_COORDS[i];
 
-      var lat = CENTER[0] + (z0 / 2.5) * SPREAD_LAT;
-      var lng = CENTER[1] + (z1 / 2.5) * SPREAD_LNG;
-
-      // Phone count: skewed distribution (more small buildings, some large)
+      // Phone count: skewed distribution
       var r = seededRandom();
       var phones;
-      if (r < 0.3) phones = Math.floor(seededRandom() * 9) + 1;         // 1-9: 30%
-      else if (r < 0.55) phones = Math.floor(seededRandom() * 15) + 10;  // 10-24: 25%
-      else if (r < 0.80) phones = Math.floor(seededRandom() * 25) + 25;  // 25-49: 25%
-      else phones = Math.floor(seededRandom() * 80) + 50;                // 50-129: 20%
+      if (r < 0.3) phones = Math.floor(seededRandom() * 9) + 1;
+      else if (r < 0.55) phones = Math.floor(seededRandom() * 15) + 10;
+      else if (r < 0.80) phones = Math.floor(seededRandom() * 25) + 25;
+      else phones = Math.floor(seededRandom() * 80) + 50;
 
-      // Flats: independent of phones, realistic Turkish apartment buildings
-      var flats = Math.floor(seededRandom() * 60) + 12; // 12-71
-
+      var flats = Math.floor(seededRandom() * 60) + 12;
       var mah = neighborhoods[Math.floor(seededRandom() * neighborhoods.length)];
       var st = streets[Math.floor(seededRandom() * streets.length)];
       var no = Math.floor(seededRandom() * 50) + 1;
 
       buildings.push({
-        lat: lat,
-        lng: lng,
+        lat: coord[0],
+        lng: coord[1],
         address: mah + ' Mah. ' + st + ' No:' + no,
         phones: phones,
         flats: flats
@@ -90,13 +84,6 @@
   }
 
   var buildings = generateBuildings();
-
-  // ISP → building assignment
-  var ispBuildingRanges = [
-    { ispIndex: 0, start: 0,   end: 156 },
-    { ispIndex: 1, start: 156, end: 264 },
-    { ispIndex: 2, start: 264, end: 326 }
-  ];
 
   // Pre-calculate total phones
   var grandTotalPhones = 0;
@@ -163,7 +150,12 @@
         for (var j = 0; j < markers.length; j++) {
           totalPhones += markers[j].options._phones || 0;
         }
-        var color = getColorByCount(totalPhones / markers.length);
+        // Cluster color based on total phones (not average) with cluster-appropriate thresholds
+        var color;
+        if (totalPhones >= 800) color = '#ef4444';      // red
+        else if (totalPhones >= 400) color = '#f59e0b';  // orange
+        else if (totalPhones >= 150) color = '#3b82f6';  // blue
+        else color = '#22c55e';                          // green
         var size = getClusterSize(totalPhones);
         var fontSize = size <= 44 ? 12 : (size <= 50 ? 14 : 16);
         var label = totalPhones >= 1000 ? Math.round(totalPhones / 100) / 10 + 'k' : totalPhones;
@@ -333,9 +325,9 @@
   // ---------- Animation ----------
 
   function runAnimation() {
-    var buildingInterval = 55;   // ms per building — fast but visible
+    var buildingInterval = 25;   // ms per building — 800 buildings × 25ms ≈ 20s
     var ispStartDelay = 800;     // delay before first ISP starts
-    var ispGapDelay = 600;       // delay between ISPs
+    var ispGapDelay = 500;       // delay between ISPs
 
     var currentBuildingIndex = 0;
     var currentISPGroupIndex = 0;
