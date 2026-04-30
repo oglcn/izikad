@@ -15,6 +15,8 @@
 
   // ---------- Data ----------
 
+  var CENTER = [37.5845, 36.9375];
+
   // Use 800 of the 2000 real building coords (closest to center)
   var TOTAL_BUILDINGS = Math.min(800, REAL_COORDS.length);
 
@@ -138,7 +140,7 @@
 
     // Marker cluster group with custom icon
     clusterGroup = L.markerClusterGroup({
-      maxClusterRadius: 45,
+      maxClusterRadius: 80,
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
       zoomToBoundsOnClick: true,
